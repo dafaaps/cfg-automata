@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GrammarLab — Context-Free Grammar &amp; Automata</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --text: #16202a;
+      --muted: #52606d;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --border: #d9e2ec;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(22, 32, 42, 0.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+      color: #fff;
+      padding: 2.2rem 1.25rem 3.2rem;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      line-height: 1.2;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 740px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    main {
+      margin-top: -2rem;
+      padding: 0 1.25rem 3.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--surface);
+      padding: 0.5rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.15rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.25rem;
+    }
+
+    .card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .card p {
+      margin: 0 0 0.75rem;
+      color: var(--text);
+    }
+
+    .card p:last-child,
+    .card ul:last-child {
+      margin-bottom: 0;
+    }
+
+    ul {
+      margin: 0.25rem 0 0.75rem;
+      padding-left: 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.35rem;
+    }
+
+    code, pre {
+      font-family: var(--mono);
+    }
+
+    code.inline {
+      background: var(--surface-alt);
+      padding: 0.15rem 0.4rem;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.95rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 0.5rem 0 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chomsky-level {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin: 0.75rem 0;
+    }
+
+    select, input[type="text"] {
+      font-family: var(--sans);
+      font-size: 0.92rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="text"].mono-input {
+      font-family: var(--mono);
+      min-width: 180px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .step-box {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-top: 0.75rem;
+    }
+
+    .step-chain {
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      word-break: break-word;
+      margin-bottom: 0.4rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .accepted {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rejected {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .stack-view {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .stack-item {
+      font-family: var(--mono);
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #93c5fd;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .stack-item.top {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #5eead4;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="badge">Teori Bahasa Formal &amp; Automata</div>
+      <h1>GrammarLab: Context-Free Grammar &amp; Mesin Automata</h1>
+      <p>
+        Ringkasan dan simulasi interaktif mengenai <strong>Context-Free Grammar (CFG)</strong>,
+        relasinya dengan <strong>Klasifikasi Chomsky</strong>, <strong>Pushdown Automata (PDA)</strong>,
+        contoh tata bahasa, serta <strong>pemanfaatan praktisnya</strong>.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="tabs" role="tablist" aria-label="Navigasi Materi">
+        <button class="tab-btn active" data-tab="what-why">1. What, Why &amp; Chomsky</button>
+        <button class="tab-btn" data-tab="how-pda">2. How &amp; Mesin Logika (PDA)</button>
+        <button class="tab-btn" data-tab="examples">3. Examples &amp; Simulasi</button>
+        <button class="tab-btn" data-tab="applications">4. Pemanfaatan Pengetahuan</button>
+      </nav>
+
+      <!-- TAB 1: WHAT, WHY & CHOMSKY -->
+      <section id="what-why" class="panel active">
+        <div class="grid-2">
+          <div class="card">
+            <h3>What: Apa itu Context-Free Grammar?</h3>
+            <p>
+              <strong>Context-Free Grammar (CFG)</strong> adalah tata bahasa formal yang menghasilkan
+              bahasa bebas konteks (<em>context-free language</em>). CFG didefinisikan sebagai tupel
+              <code class="inline">G = (V, Σ, R, S)</code>:
+            </p>
+            <ul>
+              <li><code class="inline">V</code>: himpunan variabel / <em>non-terminal</em>.</li>
+              <li><code class="inline">Σ</code>: himpunan simbol terminal (terpisah dari <code class="inline">V</code>).</li>
+              <li><code class="inline">R</code>: aturan produksi berbentuk <code class="inline">A → α</code>, dengan <code class="inline">A ∈ V</code> dan <code class="inline">α ∈ (V ∪ Σ)*</code>.</li>
+              <li><code class="inline">S</code>: simbol awal (<em>start symbol</em>), <code class="inline">S ∈ V</code>.</li>
+            </ul>
+            <p>
+              Disebut <strong>bebas konteks</strong> karena ruas kiri aturan selalu satu variabel tunggal
+              <code class="inline">A</code>, sehingga dapat diganti tanpa bergantung pada simbol di sekitarnya.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Why: Mengapa CFG Diperlukan?</h3>
+            <ul>
+              <li>
+                <strong>Melampaui batas bahasa reguler:</strong> <em>Finite Automata</em> dan ekspresi
+                reguler tidak punya memori tak terbatas untuk melacak struktur bersarang
+                (<em>nested</em>) atau pasangan seimbang seperti <code class="inline">(...)</code> atau <code class="inline">{...}</code>.
+              </li>
+              <li>
+                <strong>Struktur bahasa pemrograman:</strong> ekspresi aritmatika, blok kode, dan percabangan
+                memiliki struktur rekursif yang tepat dimodelkan dengan CFG.
+              </li>
+              <li>
+                <strong>Analisis sintaksis yang terstruktur:</strong> memudahkan pembentukan pohon urai
+                (<em>parse tree</em> / AST) sebelum pemeriksaan makna/semantik.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Relasi dengan Klasifikasi Chomsky</h3>
+          <p>
+            Hierarki Chomsky mengelompokkan tata bahasa formal berdasarkan bentuk aturan produksinya dan
+            kekuatan mesin automata yang mengenalinya:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Tingkat</th>
+                <th>Kelas Bahasa</th>
+                <th>Bentuk Aturan Produksi</th>
+                <th>Mesin Pengenal (Automata)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="chomsky-level">Tipe 0</span></td>
+                <td><em>Unrestricted / Recursively Enumerable</em></td>
+                <td><code class="inline">α → β</code> (<code class="inline">α</code> memuat minimal 1 variabel)</td>
+                <td>Turing Machine</td>
+              </tr>
+              <tr>
+                <td><span class="chomsky-level">Tipe 1</span></td>
+                <td><em>Context-Sensitive</em></td>
+                <td><code class="inline">αAβ → αγβ</code> (<code class="inline">γ ≠ ε</code>)</td>
+                <td>Linear Bounded Automata (LBA)</td>
+              </tr>
+              <tr>
+                <td><span class="chomsky-level">Tipe 2</span></td>
+                <td><strong>Context-Free</strong></td>
+                <td><code class="inline">A → γ</code> (<code class="inline">A ∈ V</code>, <code class="inline">γ ∈ (V ∪ Σ)*</code>)</td>
+                <td><strong>Pushdown Automata (PDA)</strong></td>
+              </tr>
+              <tr>
+                <td><span class="chomsky-level">Tipe 3</span></td>
+                <td><em>Regular</em></td>
+                <td>Linear kanan/kiri (mis. <code class="inline">A → aB</code> atau <code class="inline">A → a</code>)</td>
+                <td>Finite Automata (DFA / NFA)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: HOW & PDA -->
+      <section id="how-pda" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>How: Cara Kerja CFG (Derivation)</h3>
+            <p>
+              CFG menghasilkan string dengan melakukan <strong>penurunan (<em>derivation</em>)</strong> dari
+              simbol awal <code class="inline">S</code> menggunakan aturan produksi hingga seluruh simbol
+              menjadi terminal:
+            </p>
+            <ul>
+              <li><strong>Leftmost derivation:</strong> mengganti variabel paling kiri terlebih dahulu.</li>
+              <li><strong>Rightmost derivation:</strong> mengganti variabel paling kanan terlebih dahulu.</li>
+              <li>
+                <strong>Parse tree &amp; Ambiguitas:</strong> pohon penurunan menggambarkan struktur sintaksis.
+                Jika satu string memiliki lebih dari satu <em>parse tree</em> yang berbeda, tata bahasa
+                tersebut bersifat <em>ambiguous</em> (ambigu).
+              </li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Mesin Logika: Pushdown Automaton (What &amp; How)</h3>
+            <ul>
+              <li>
+                <strong>What:</strong> PDA adalah <em>Finite Automaton</em> yang dilengkapi memori
+                <strong>stack</strong> (LIFO — <em>Last-In, First-Out</em>) untuk mencocokkan struktur
+                bersarang.
+              </li>
+              <li>
+                <strong>How:</strong> pada tiap langkah, PDA membaca input (atau <code class="inline">ε</code>),
+                memeriksa puncak stack, berpindah <em>state</em>, dan melakukan operasi stack
+                (<em>push</em>, <em>pop</em>, atau tetap). String diterima jika mencapai kondisi terima
+                saat input selesai diproses.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Simulasi Interaktif PDA untuk Bahasa <code class="inline">{ a^n b^n | n ≥ 1 }</code></h3>
+          <p>
+            Masukkan string seperti <code class="inline">ab</code>, <code class="inline">aabb</code>, atau
+            <code class="inline">aaabbb</code> untuk melihat bagaimana stack menyimpan <code class="inline">A</code>
+            saat membaca <code class="inline">a</code> dan mengeluarkannya (<em>pop</em>) saat membaca <code class="inline">b</code>.
+          </p>
+          <div class="controls">
+            <input id="pdaInput" class="mono-input" type="text" value="aabb" aria-label="Input string PDA" />
+            <button class="btn btn-primary" id="pdaRunBtn">Simulasikan PDA</button>
+          </div>
+          <div id="pdaOutput" class="step-box"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EXAMPLES -->
+      <section id="examples" class="panel">
+        <div class="card">
+          <h3>Contoh CFG &amp; Simulasi Derivasi</h3>
+          <p>Pilih contoh tata bahasa di bawah ini untuk melihat aturan produksi serta langkah penurunan string:</p>
+          <div class="controls">
+            <select id="exampleSelect" aria-label="Pilih contoh CFG">
+              <option value="anbn">1. Bahasa Seimbang: S → aSb | ab (contoh: aabb)</option>
+              <option value="paren">2. Tanda Kurung Seimbang: S → (S)S | ε (contoh: (())())</option>
+              <option value="expr">3. Ekspresi Aritmatika: E → E+T | T, T → T*F | F, F → (E) | id</option>
+            </select>
+            <button class="btn btn-accent" id="stepDerivBtn">Langkah Berikutnya</button>
+            <button class="btn" id="resetDerivBtn">Reset</button>
+          </div>
+          <div id="exampleDetails"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: APPLICATIONS -->
+      <section id="applications" class="panel">
+        <div class="card">
+          <h3>Pemanfaatan Pengetahuan Teori Bahasa Formal &amp; Automata</h3>
+          <p>
+            Konsep tata bahasa formal, CFG, dan automata menjadi fondasi teknis di berbagai area komputasi:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>Pemanfaatan Utama</th>
+                <th>Contoh Nyata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Compiler &amp; Interpreter</strong></td>
+                <td><em>Lexer</em> (DFA/regex) memecah token; <em>Parser</em> (CFG) membangun <em>Abstract Syntax Tree</em> (AST) dan memeriksa sintaks.</td>
+                <td>Penguraian kode Python, C, atau Java; pelaporan <em>syntax error</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>Spesifikasi Bahasa &amp; Data</strong></td>
+                <td>Mendefinisikan aturan struktur bahasa atau format data secara jelas dan terverifikasi.</td>
+                <td>Notasi BNF/EBNF, <em>Domain-Specific Language</em> (DSL), validasi tata bahasa.</td>
+              </tr>
+              <tr>
+                <td><strong>Pencarian &amp; Validasi Pola</strong></td>
+                <td>Automata berhingga dan <em>regular expression</em> mencocokkan pola teks serta memvalidasi format input.</td>
+                <td>Pencarian teks, filter log, validasi format string.</td>
+              </tr>
+              <tr>
+                <td><strong>Pemodelan &amp; Verifikasi Sistem</strong></td>
+                <td><em>State machine</em> memodelkan alur kondisi sistem untuk mendeteksi alur tidak valid atau <em>deadlock</em>.</td>
+                <td>Protokol komunikasi, alur status aplikasi/perangkat keras.</td>
+              </tr>
+              <tr>
+                <td><strong>Pemrosesan Bahasa Alami (NLP)</strong></td>
+                <td>CFG dan <em>Probabilistic CFG</em> (PCFG) membantu menganalisis struktur frasa dalam kalimat.</td>
+                <td><em>Syntactic / constituency parsing</em> pada analisis kalimat.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    GrammarLab — Context-Free Grammar &amp; Automata • GitHub Pages Ready
+  </footer>
+
+  <script>
+    // Tab switching
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach((b) => b.classList.remove("active"));
+        panels.forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Example CFG derivations
+    const examples = {
+      anbn: {
+        grammar: "S → aSb | ab",
+        desc: "Menghasilkan string dengan jumlah 'a' dan 'b' sama banyak (n ≥ 1).",
+        steps: [
+          { expr: "S", note: "Mulai dari simbol awal S." },
+          { expr: "aSb", note: "Terapkan aturan S → aSb." },
+          { expr: "aaSbb", note: "Terapkan kembali S → aSb pada S di tengah." },
+          { expr: "aabb", note: "Terapkan S → ab. String terminal 'aabb' terbentuk." }
+        ]
+      },
+      paren: {
+        grammar: "S → (S)S | ε",
+        desc: "Menghasilkan deretan tanda kurung yang seimbang dan tersarang.",
+        steps: [
+          { expr: "S", note: "Mulai dari simbol awal S." },
+          { expr: "(S)S", note: "Terapkan S → (S)S." },
+          { expr: "((S)S)S", note: "Terapkan S → (S)S pada S pertama." },
+          { expr: "(())S", note: "Ganti S terdalam dan kedua dengan ε." },
+          { expr: "(())()", note: "Terapkan S → (S)S pada S tersisa lalu tutup dengan ε." }
+        ]
+      },
+      expr: {
+        grammar: "E → E + T | T\nT → T * F | F\nF → (E) | id",
+        desc: "Menghormati prioritas operator: perkalian (*) mengikat lebih kuat daripada penjumlahan (+).",
+        steps: [
+          { expr: "E", note: "Mulai dari ekspresi E." },
+          { expr: "E + T", note: "Terapkan E → E + T." },
+          { expr: "T + T", note: "Terapkan E → T." },
+          { expr: "F + T", note: "Terapkan T → F." },
+          { expr: "id + T", note: "Terapkan F → id." },
+          { expr: "id + T * F", note: "Terapkan T → T * F." },
+          { expr: "id + F * F", note: "Terapkan T → F." },
+          { expr: "id + id * id", note: "Terapkan F → id pada kedua faktor." }
+        ]
+      }
+    };
+
+    let currentExample = "anbn";
+    let stepIndex = 0;
+
+    const exampleSelect = document.getElementById("exampleSelect");
+    const exampleDetails = document.getElementById("exampleDetails");
+    const stepDerivBtn = document.getElementById("stepDerivBtn");
+    const resetDerivBtn = document.getElementById("resetDerivBtn");
+
+    function renderExample() {
+      const data = examples[currentExample];
+      const current = data.steps[stepIndex];
+      const history = data.steps
+        .slice(0, stepIndex + 1)
+        .map((s) => s.expr)
+        .join("  ⇒  ");
+
+      exampleDetails.innerHTML = `
+        <p>${data.desc}</p>
+        <pre>${data.grammar}</pre>
+        <div class="step-box">
+          <div class="step-chain">${history}</div>
+          <div><strong>Langkah ${stepIndex + 1}/${data.steps.length}:</strong> ${current.note}</div>
+        </div>
+      `;
+    }
+
+    exampleSelect.addEventListener("change", (e) => {
+      currentExample = e.target.value;
+      stepIndex = 0;
+      renderExample();
+    });
+
+    stepDerivBtn.addEventListener("click", () => {
+      const maxIdx = examples[currentExample].steps.length - 1;
+      if (stepIndex < maxIdx) {
+        stepIndex += 1;
+        renderExample();
+      }
+    });
+
+    resetDerivBtn.addEventListener("click", () => {
+      stepIndex = 0;
+      renderExample();
+    });
+
+    renderExample();
+
+    // Interactive PDA simulator for { a^n b^n | n >= 1 }
+    const pdaInput = document.getElementById("pdaInput");
+    const pdaRunBtn = document.getElementById("pdaRunBtn");
+    const pdaOutput = document.getElementById("pdaOutput");
+
+    function simulatePDA(str) {
+      if (!str.length) {
+        return {
+          accepted: false,
+          reason: "String kosong tidak termasuk { a^n b^n | n ≥ 1 }.",
+          stack: ["Z0"]
+        };
+      }
+
+      let stack = ["Z0"];
+      let seenB = false;
+
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === "a") {
+          if (seenB) {
+            return {
+              accepted: false,
+              reason: `Simbol 'a' muncul setelah 'b' pada indeks ${i} (melanggar urutan a^n b^n).`,
+              stack
+            };
+          }
+          stack.push("A");
+        } else if (ch === "b") {
+          seenB = true;
+          if (stack[stack.length - 1] !== "A") {
+            return {
+              accepted: false,
+              reason: `Menemukan 'b' pada indeks ${i}, tetapi tidak ada 'A' yang cocok di stack.`,
+              stack
+            };
+          }
+          stack.pop();
+        } else {
+          return {
+            accepted: false,
+            reason: `Karakter '${ch}' di luar alfabet Σ = {a, b}.`,
+            stack
+          };
+        }
+      }
+
+      if (seenB && stack.length === 1 && stack[0] === "Z0") {
+        return {
+          accepted: true,
+          reason: "Semua 'a' berpasangan tepat dengan 'b' dan stack kembali ke simbol dasar Z0.",
+          stack
+        };
+      }
+
+      return {
+        accepted: false,
+        reason: "Jumlah 'a' dan 'b' tidak seimbang (stack belum kembali ke Z0 atau belum ada 'b').",
+        stack
+      };
+    }
+
+    function renderPDA() {
+      const val = pdaInput.value.trim();
+      const res = simulatePDA(val);
+      const stackHtml = res.stack
+        .map((item, idx) => {
+          const isTop = idx === res.stack.length - 1;
+          return `<span class="stack-item ${isTop ? "top" : ""}">${item}${isTop ? " (top)" : ""}</span>`;
+        })
+        .join("");
+
+      pdaOutput.innerHTML = `
+        <div>
+          <span class="status-pill ${res.accepted ? "accepted" : "rejected"}">
+            ${res.accepted ? "DITERIMA (ACCEPTED)" : "DITOLAK (REJECTED)"}
+          </span>
+        </div>
+        <p style="margin-top:0.55rem;">${res.reason}</p>
+        <div class="stack-view"><strong>Isi Stack Akhir:</strong> ${stackHtml}</div>
+      `;
+    }
+
+    pdaRunBtn.addEventListener("click", renderPDA);
+    pdaInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") renderPDA();
+    });
+
+    renderPDA();
+  </script>
+</body>
+</html>
